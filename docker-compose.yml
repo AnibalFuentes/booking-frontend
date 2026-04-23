@@ -1,0 +1,15 @@
+services:
+  frontend:
+    build: .
+    container_name: booking-frontend
+    ports:
+      - "80:80"
+    environment:
+      - API_URL=http://localhost:8080
+    networks:
+      - booking-network
+
+networks:
+  booking-network:
+    external: true
+    name: booking-backend_booking-network

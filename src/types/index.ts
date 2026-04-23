@@ -15,6 +15,11 @@ export interface Booking {
   date: string;
   time: string;
   status: 'pending' | 'confirmed' | 'cancelled';
+  service?: {
+    name: string;
+    duration: number;
+    price: number;
+  };
 }
 
 export interface Review {
@@ -24,4 +29,7 @@ export interface Review {
   rating: number;
   comment: string;
   date: string;
+  service?: {
+    name: string;
+  };
 }

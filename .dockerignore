@@ -1,0 +1,12 @@
+Dockerfile
+.dockerignore
+.git
+.gitignore
+README.md
+node_modules
+.next
+.env*
+*.log
+.vercel
+.vscode
+.idea

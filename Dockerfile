@@ -1,36 +1,30 @@
 # Etapa de construcción
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copiar archivos de dependencias
+RUN npm config set fetch-retry-maxtimeout 600000
+
 COPY package*.json ./
-COPY tsconfig*.json ./
-COPY index.html ./
-COPY vite.config.ts ./
-COPY tailwind.config.js ./
-COPY postcss.config.js ./
+RUN npm ci --prefer-offline
 
-
-# Instalar dependencias
-RUN npm ci
-
-# Copiar el código fuente
-COPY src/ ./src/
-COPY public/ ./public/
-
-# Construir la aplicación
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-# Etapa de producción con Nginx
-FROM nginx:alpine
+# Etapa final - Solo Node.js
+FROM node:20-alpine
 
-# Copiar los archivos construidos
-COPY --from=builder /app/dist /usr/share/nginx/html
+WORKDIR /app
 
-# Configuración de nginx
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copiar standalone output
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+# Variables de entorno para Next.js
+ENV PORT=80
+ENV HOSTNAME=0.0.0.0
 
 EXPOSE 80
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server.js"]
